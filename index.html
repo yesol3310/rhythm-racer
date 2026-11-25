@@ -110,6 +110,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(-
 .rkrow.me{background:#ffe08a}.rkrow img.face{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid var(--ui-ink,#2a1b3d);background:#fff}#top5 .rkrow img.face{width:24px;height:24px}.rkrow .no{font-size:18px;text-align:center}.rkrow img{height:36px;width:auto;justify-self:center}.rkrow small{font:400 11px/1 var(--font);color:var(--ink-soft)}
 .fsbtn{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:5;font:700 15px/1 var(--font);color:var(--ui-ink,#2a1b3d);background:rgba(255,248,232,.92);border:3px solid var(--ui-ink,#2a1b3d);border-radius:12px;padding:9px 13px;box-shadow:0 3px 0 rgba(0,0,0,.3);cursor:pointer}
 .gtabs{display:flex;gap:8px;justify-content:center}.gtabs .lchip{font-size:16px;padding:8px 22px}.gtabs .lchip.on{background:#5a6cf0!important;color:#fff!important}
+.mcard.g3{background:#e8f8e4}.mcard.g4{background:#fff1d6}.mcard.cur{box-shadow:inset 0 0 0 4px #5a6cf0,0 5px 0 rgba(42,27,61,.35)}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .mcard{display:grid;gap:8px;align-content:center;justify-items:center;min-height:150px;padding:16px 10px;border:3px solid var(--ui-ink,#2a1b3d);border-radius:18px;background:#fff8e8;color:var(--ui-ink,#2a1b3d);cursor:pointer;box-shadow:0 5px 0 rgba(42,27,61,.35);font:700 24px/1.1 var(--font);text-align:center}
 .mcard small{font:400 13px/1.45 var(--font);opacity:.8}.mcard:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(42,27,61,.35)}
@@ -592,7 +593,11 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(-
   <div id="modeM" class="layer modal" hidden>
     <div class="card panel px" style="width:min(640px,100%)">
       <div class="hd"><h2 id="modeTitle">어떻게 달릴까요?</h2><span class="tag" id="modeTag">MODE</span></div>
-      <div class="mgrid" id="modeS1">
+      <div class="mgrid" id="modeS0">
+        <button type="button" class="mcard g3" data-g="3"><b>3학년</b><small>3학년 과학<br>복습 문제</small></button>
+        <button type="button" class="mcard g4" data-g="4"><b>4학년</b><small>4학년 과학<br>복습 문제</small></button>
+      </div>
+      <div class="mgrid" id="modeS1" hidden>
         <button type="button" class="mcard" data-m="normal"><b>리듬 모드</b><small>박자에 맞춰 달리며<br>복습 문제를 풀어요</small></button>
         <button type="button" class="mcard spd" data-m="speed"><b>스피드 모드</b><small>잘 맞힐수록 빨라져요<br>최대 1.7배!</small></button>
       </div>
@@ -1168,7 +1173,7 @@ async function loadScene(){
 }
 const GRASS_T=2.0,GRASS_RES=2;
 /* 화면 아래 작은 글씨: 버전과 그래픽 상태 (휴대폰에서 문제를 찾기 위해) */
-const APP_VER='v110';
+const APP_VER='v111';
 function showDiag(){const el=document.getElementById('credit');if(!el)return;
   const parts=[APP_VER,SCN.gl?(SCN.gl.arena?'그래픽: 고급':'그래픽: 고급(경기장 없음)'):'그래픽: 기본'+(SCN.glErr?' ('+SCN.glErr+')':''),SCN.arenaImg?'경기장 OK':'경기장 그림 없음',SP.kid&&SP.kid.anim?'캐릭터 OK':'캐릭터 기본'];
   parts.push('프레임 '+Object.values(BOARD).reduce((a,v)=>a+(v?v.filter(Boolean).length:0),0)+' · 화면 '+lab.width+'x'+lab.height+(SCN.hiFail?' · 대체 그리기':''));
@@ -2681,21 +2686,23 @@ $('lobLeave').onclick=()=>{sfx('ui');ROOM.leave();};
 
 /* ===== 모드 고르기 창 ===== */
 let modeStep=1;
-function openMode(){if(!playerName())return;modeStep=1;modeShow();$('modeM').hidden=false;}
-function modeShow(){for(let i=1;i<=4;i++)$('modeS'+i).hidden=i!==modeStep;
-  $('modeTitle').textContent=['','어떤 모드로 달릴까요?','혼자? 같이?','방을 만들까요, 들어갈까요?','방 코드를 써요'][modeStep];
-  $('modeTag').textContent=S.mode==='speed'?'스피드 모드':'리듬 모드';$('modeBack').textContent=modeStep===1?'닫기':'◀ 뒤로';
+function openMode(){if(!playerName())return;modeStep=0;modeShow();$('modeM').hidden=false;}
+function modeShow(){for(let i=0;i<=4;i++)$('modeS'+i).hidden=i!==modeStep;
+  $('modeS0').querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('cur',+b.dataset.g===curGrade()));
+  $('modeTitle').textContent=['몇 학년 문제를 풀까요?','어떤 모드로 달릴까요?','혼자? 같이?','방을 만들까요, 들어갈까요?','방 코드를 써요'][modeStep];
+  $('modeTag').textContent=modeStep===0?'학년':`${curGrade()}학년 · `+(S.mode==='speed'?'스피드 모드':'리듬 모드');$('modeBack').textContent=modeStep===0?'닫기':'◀ 뒤로';
   const mb=$('modeS2').querySelector('[data-p="multi"]');
   if(modeStep===2){mb.disabled=false;$('multiNote').innerHTML='친구 2명까지<br>같이 경주해요';FB.wait().then(ok=>{if(!ok){mb.disabled=true;$('multiNote').innerHTML='온라인 주소에서만<br>할 수 있어요';}});}
   if(modeStep===4){$('codeIn').value='';$('codeMsg').textContent='';setTimeout(()=>$('codeIn').focus(),60);}}
-function updModeBtn(){$('modeBtn').textContent=(S.mode==='speed'?'스피드 모드':'리듬 모드')+' · 바꾸기';
+function updModeBtn(){$('modeBtn').textContent=`${curGrade()}학년 · `+(S.mode==='speed'?'스피드':'리듬')+' · 바꾸기';
   $('startBtn').textContent=S.play==='make'?'방 만들기 ▶':'START ▶';}
+$('modeS0').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=+b.dataset.g;if(g!==curGrade())store.set('units',gradeUnits(g));sfx('ui');modeStep=1;modeShow();updModeBtn();renderSelect();});
 $('modeS1').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;store.set('mode',S.mode);sfx('ui');modeStep=2;modeShow();});
 $('modeS2').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(b.disabled)return;sfx('ui');
   if(b.dataset.p==='solo'){S.play='solo';$('modeM').hidden=true;updModeBtn();renderSelect();return;}modeStep=3;modeShow();});
 $('modeS3').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{sfx('ui');
   if(b.dataset.r==='make'){if(b.disabled)return;b.disabled=true;$('modeTitle').textContent='방을 만드는 중…';ROOM.make().finally(()=>{b.disabled=false;});return;}modeStep=4;modeShow();});
-$('modeBack').onclick=()=>{sfx('ui');if(modeStep===1||modeStep===2&&false){$('modeM').hidden=true;return;}modeStep=modeStep===4?3:modeStep-1;if(modeStep<1){$('modeM').hidden=true;return;}modeShow();};
+$('modeBack').onclick=()=>{sfx('ui');if(modeStep===0){$('modeM').hidden=true;return;}modeStep=modeStep===4?3:modeStep-1;modeShow();};
 $('modeBtn').onclick=()=>{sfx('ui');openMode();};
 $('codeIn').addEventListener('input',e=>{const el=e.target,p=el.selectionStart;el.value=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);try{el.setSelectionRange(p,p);}catch(_){}});   /* 소문자로 써도 대문자로 */
 $('codeIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('codeGo').click();});
